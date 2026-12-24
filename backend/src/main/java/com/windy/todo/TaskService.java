@@ -63,4 +63,27 @@ public class TaskService {
     }
     public void delete(long userId, long id) { tasks.delete(task(userId, id)); }
     private TodoTask task(long userId, long id) { return tasks.findByIdAndProjectOwnerId(id, userId).orElseThrow(ApiErrors::notFound); }
+
+    public BulkCompleteResponse bulkComplete(long userId, BulkCompleteRequest input){
+        List<Long> ids = input.taskIds();
+        Set<Long> uniqueIds = new HashSet<>(ids);
+
+        if(uniqueIds.size() != ids.size()){
+            throw ApiErrors.badRequest("Duplicate task IDs");
+        }
+        List<TodoTask> selectedTasks = new ArrayList<>();
+        for(Long id : ids){
+            selectedTasks.add(task(userId, id));
+        }
+
+        int completedCount = 0;
+        for(TodoTask task : selectedTasks){
+            if(!task.completed){
+                task.completed = true;
+                task.updatedAt = java.time.Instant.now();
+                completedCount++;
+            }
+        }
+        return new BulkCompleteResponse(completedCount);
+    }
 }

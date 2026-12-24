@@ -264,4 +264,34 @@ public class ApiIntegrationTest {
             mvc.perform(get("/api/tasks").header("Authorization", "Bearer " + jwt)).andExpect(status().isUnauthorized());
         }
     }
+    @Test void bulkCompleteOwnTasks() throws Exception {
+        var a = register();
+        long p = project(a);
+        long t1 = task(a, p, "Task 1");
+        long t2 = task(a, p, "Task 2");
+        long t3 = task(a, p, "Task 3");
+
+        String json = "{\"taskIds\":[%d,%d,%d]}".formatted(t1, t2, t3);
+
+        mvc.perform(post("/api/tasks/bulk-complete")
+                        .with(csrf())
+                        .header("Authorization", "Bearer " + a.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completedCount").value(3));
+
+        for (long id : List.of(t1, t2, t3)) {
+            assertThat(tasks.findById(id).orElseThrow().completed)
+                    .isTrue();
+        }
+
+        mvc.perform(post("/api/tasks/bulk-complete")
+                        .with(csrf())
+                        .header("Authorization", "Bearer " + a.token())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completedCount").value(0));
+    }
 }

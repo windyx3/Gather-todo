@@ -39,6 +39,9 @@ public class TaskController {
     @PutMapping("/tasks/{id}") TaskResponse update(@AuthenticationPrincipal Jwt jwt, @PathVariable long id, @Valid @RequestBody TaskInput input) {
         return service.update(user(jwt), id, input);
     }
+    @PostMapping("/tasks/bulk-complete") BulkCompleteResponse bulkComplete(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BulkCompleteRequest input) {
+        return service.bulkComplete(user(jwt), input);
+    }
     @DeleteMapping("/tasks/{id}") ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
         service.delete(user(jwt), id); return ResponseEntity.noContent().build();
     }

@@ -23,4 +23,6 @@ public final class ApiModels {
             @NotNull TodoTask.Priority priority, LocalDate dueDate, @NotNull Boolean completed) {}
     public record TaskPage(List<TaskResponse> content, int page, int size, long totalElements, int totalPages) {}
     public record AuthResponse(String accessToken, long expiresIn, UserResponse user) {}
+    public record BulkCompleteRequest(@NotNull @Size(min = 1, max = 50)List<@NotNull @Positive Long> taskIds) {}
+    public record BulkCompleteResponse(int completedCount) {}
 }
